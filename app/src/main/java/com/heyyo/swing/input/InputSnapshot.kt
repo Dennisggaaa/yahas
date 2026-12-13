@@ -1,0 +1,2 @@
+package com.heyyo.swing.input
+data class InputSnapshot(val leftX:Float=0f,val leftY:Float=0f,val rightX:Float=0f,val rightY:Float=0f,val yaw:Float=0f,val pitch:Float=0f,val leftActive:Boolean=false,val rightActive:Boolean=false)
