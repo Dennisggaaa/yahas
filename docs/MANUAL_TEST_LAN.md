@@ -1,0 +1,2 @@
+# Manual LAN test plan
+Pending LAN implementation. Test two or three Android devices on one Wi-Fi and on a host-phone hotspot: create room, discover and join, verify names and player models, change map, leave/rejoin, timeout, and AP-isolation messaging. Loopback CI cannot validate real NSD/broadcast behavior on phones or routers.

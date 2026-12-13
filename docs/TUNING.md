@@ -1,0 +1,2 @@
+# Tuning
+Prototype constants are centralized in app/src/main/java/com/heyyo/swing/physics/PhysicsConfig.kt. Initial values: 60 Hz fixed simulation, 0.1 s frame clamp, 5 physics steps/frame, gravity 9 m/s², air drag 0.15 1/s, speed cap 14 m/s, body radius 0.25 m, body height 0.9 m, head offset 0.30 m, hand radius 0.10 m, maximum arm length 1.35 m, neutral reach 0.45 m. These values are provisional; full collision and release-impulse behavior remains pending.
