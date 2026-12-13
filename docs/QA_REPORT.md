@@ -1,14 +1,15 @@
 # QA report
 
-## Latest verified GitHub Actions result
+## Latest verified GitHub Actions results
 
-- Run #20 (`49143629884`, commit `0540aa3d14eaf1cbc071d8399805c49c81ba5270`) completed successfully.
+- Android CI run #31 (`49143981029`, commit `f06de00c341fc3588913eb11cc2cdd9e7da81de9`) completed successfully.
 - `lintDebug` and `testDebugUnitTest`: passed.
-- `assembleDebug` and `assembleRelease`: passed.
-- APK artifacts were uploaded as `HeyYoSwing-20`.
-- Debug APK SHA-256: `e20262c9e317eb2ec85bd9488ddf51643fe96d702f47a73734ffa675092db86f`.
-- Test-signed release APK SHA-256: `de94b34df9922d3f895f06046e353be506c2335ab3f2ec54360be5efa4784dca`.
-- Run #19 failed at Lint dependency resolution; run #20 succeeded after adding independent Maven Central mirrors and retrying transient resolution failures.
+- `assembleDebug` and `assembleRelease`: passed, including R8 minification and resource shrinking.
+- APK artifacts were uploaded as `HeyYoSwing-31`.
+- Debug APK SHA-256: `54a30c134b5f509024fedb5f253e1f55c4fcb57009883ad4beead9947811543a`.
+- Release test APK SHA-256: `0c3bdadabdb1cba68ea9d2599262f2786cdd1fa2cbb0f6e3cec70f8680e6e814`.
+- The release variant uses the Android debug signing configuration for test installation only; it is not production-signed.
+- Security run `49143981189`: Gitleaks passed. CodeQL autobuild failed because no Gradle wrapper exists and its auto-builder fell back to Gradle 2.13, which cannot parse Java 17. The CodeQL workflow was changed to manual build with the installed Gradle 8.9; that fix still requires a successful rerun.
 
 ## Known implementation gaps
 
@@ -17,9 +18,7 @@
 - The 12 map JSON files are metadata placeholders and do not instantiate playable geometry.
 - Gyroscope integration, settings/menu, game modes, and local-network multiplayer are not implemented.
 - No Gradle wrapper is committed; CI currently installs Gradle 8.9.
-- The release variant is signed with the debug key for test installation only. No production keystore or production release exists.
+- No production signing key or GitHub Release exists. Release publication is configured for version tags but no tag has been created.
 - No physical-device or real Wi-Fi/router testing has been performed.
 
-## Verification gate
-
-CI green confirms current code compiles and existing lint/unit tests pass. It does not establish completion of the game specification. Do not mark this project feature-complete or production-ready until the missing systems and their tests are implemented.
+CI green confirms only the current code compiles and the existing lint/unit tests pass. It does not establish completion of the game specification.
