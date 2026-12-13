@@ -21,7 +21,6 @@ val gitSha = providers.environmentVariable("GITHUB_SHA").orNull?.take(7) ?: "loc
 android {
     namespace = "com.heyyo.swing"
     compileSdk = 35
-
     defaultConfig {
         applicationId = "com.heyyo.swing"
         minSdk = 26
@@ -31,21 +30,26 @@ android {
         buildConfigField("String", "GIT_SHA", "\"$gitSha\"")
         buildConfigField("int", "PROTOCOL_VERSION", "1")
     }
-
     buildFeatures { buildConfig = true }
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-
     buildTypes {
         debug { applicationIdSuffix = ".debug" }
         release {
+            isDebuggable = false
             isMinifyEnabled = true
+            isShrinkResources = true
+            // Test-only signing. Replace with a dedicated private release keystore before public distribution.
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+    }
+    lint {
+        checkReleaseBuilds = true
+        abortOnError = true
     }
 }
 
