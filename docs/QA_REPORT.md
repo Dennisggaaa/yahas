@@ -1,0 +1,2 @@
+# QA report
+Initial bootstrap only. Gradle build, lint, JVM tests, physics/collision tests, map validation, LAN integration and physical-device tests have not yet been run. Do not interpret this report as a passing QA result.
