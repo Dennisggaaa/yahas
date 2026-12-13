@@ -1,2 +1,2 @@
 # LAN protocol
-The specification defines UDP gameplay on port 47777 and discovery on 47778, a 12-byte HY header, protocol versioning, compact player snapshots, optional truncated HMAC-SHA256 and strict packet validation. No transport or protocol implementation exists yet. Keep online play disabled until parser, authentication, rate-limit, replay and loopback tests are implemented.
+The supplied design specifies UDP gameplay on port 47777 and discovery on 47778, a 12-byte HY header, protocol versioning, compact player snapshots, optional truncated HMAC-SHA256 and strict packet validation. No transport or protocol implementation exists yet. Keep online play disabled until parser, authentication, rate-limit, replay and loopback tests are implemented.

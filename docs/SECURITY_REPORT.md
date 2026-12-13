@@ -1,0 +1,2 @@
+# Security report
+Manifest disables backup and cleartext traffic. Declared permissions are vibration plus the LAN network permissions in the specification. LAN transport, private-IP filtering, packet bounds, HMAC/session authentication, rate limiting and fuzz tests are not implemented. Online play must remain disabled until these controls and tests exist. CodeQL and secret scanning remain outstanding.
