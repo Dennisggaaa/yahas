@@ -1,18 +1,26 @@
 name: Android CI
+
 on:
   push:
     branches: ["**"]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 1"
+
 permissions:
   contents: read
+
 concurrency:
   group: android-ci-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
-  build-test:
+  lint-and-test:
+    name: Lint and JVM tests
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -22,9 +30,87 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - run: gradle testDebugUnitTest lintDebug assembleDebug assembleRelease --stacktrace
-      - uses: actions/upload-artifact@v4
+      - name: Run lint and unit tests (retry transient Maven failures)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            echo "Lint/test attempt ${attempt}/3"
+            if gradle lintDebug testDebugUnitTest --stacktrace; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 15)); fi
+          done
+          echo "::error::Lint/tests failed after three attempts; inspect dependency resolution or source diagnostics above."
+          exit 1
+      - name: Upload lint and test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HeyYoSwing-reports-${{ github.run_number }}
+          path: |
+            app/build/reports/**
+            app/build/test-results/**
+          if-no-files-found: ignore
+          retention-days: 30
+
+  build:
+    name: Build APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Assemble debug and release
+        run: gradle assembleDebug assembleRelease --stacktrace
+      - name: Calculate APK checksums and build metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/*.apk dist/ 2>/dev/null || true
+          cp app/build/outputs/apk/release/*.apk dist/ 2>/dev/null || true
+          test -n "$(find dist -maxdepth 1 -name '*.apk' -print -quit)"
+          (cd dist && sha256sum *.apk | tee SHA256SUMS.txt)
+          {
+            echo "## HeyYo Swing build"
+            echo "- Version: ${GITHUB_RUN_NUMBER}"
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "### APK SHA-256"
+            cat dist/SHA256SUMS.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
         with:
           name: HeyYoSwing-${{ github.run_number }}
-          path: app/build/outputs/apk/**/*.apk
+          path: dist/*
+          if-no-files-found: error
           retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [lint-and-test, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: HeyYoSwing-${{ github.run_number }}
+          path: dist
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          name: HeyYo Swing ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/*.apk
+            dist/SHA256SUMS.txt

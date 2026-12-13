@@ -1,2 +1,19 @@
 # Security report
-Manifest disables backup and cleartext traffic. Declared permissions are vibration plus the LAN network permissions in the specification. LAN transport, private-IP filtering, packet bounds, HMAC/session authentication, rate limiting and fuzz tests are not implemented. Online play must remain disabled until these controls and tests exist. CodeQL and secret scanning remain outstanding.
+
+## Current controls
+
+- Application backup is disabled.
+- Cleartext traffic is disabled.
+- Only the launcher Activity is explicitly exported.
+- The application currently uses no WebView, dynamic code loading, native libraries, shell execution, analytics, ads, or third-party network SDKs.
+- LAN permissions are present because the later LAN specification explicitly requires UDP sockets and Wi-Fi discovery.
+
+## Findings and limitations
+
+- Map JSON is not yet parsed into runtime geometry; bounded parser validation is unimplemented.
+- LAN networking is not implemented. Packet authentication, HMAC, session tags, private-IP filtering, anti-replay, rate limiting, and fuzz tests must exist before online play is enabled.
+- No production signing key is stored in the repository. The current release configuration does not provide production signing.
+- Gradle dependency verification metadata and a committed Gradle wrapper are not present.
+- CodeQL, Gitleaks, OSV scanning, and on-device network tests have not been executed.
+
+Do not treat this prototype as release-ready until these gaps are closed and verified.
